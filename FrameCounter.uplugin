@@ -1,0 +1,17 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Frame Counter",
+	"Description": "UMG widget that shows the system clock or engine timecode as HH:MM:SS:FF, or frames only, at a chosen update rate and colour.",
+	"Category": "UI",
+	"CreatedBy": "",
+	"CanContainContent": false,
+	"Modules": [
+		{
+			"Name": "FrameCounter",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}
