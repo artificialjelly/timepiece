@@ -2,8 +2,8 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
-#include "FrameCounterTypes.h"
-#include "FrameCounterWidget.generated.h"
+#include "TimePieceTypes.h"
+#include "TimePieceWidget.generated.h"
 
 class UTextBlock;
 
@@ -12,15 +12,15 @@ class UTextBlock;
  * Works on its own (it builds its own Text widget), or as the parent of a Widget Blueprint.
  * In a Widget Blueprint, a Text widget named "CounterText" is picked up automatically.
  */
-UCLASS(Blueprintable, meta = (DisplayName = "Frame Counter Widget"))
-class FRAMECOUNTER_API UFrameCounterWidget : public UUserWidget
+UCLASS(Blueprintable, meta = (DisplayName = "timePiece Widget"))
+class TIMEPIECE_API UTimePieceWidget : public UUserWidget
 {
 	GENERATED_BODY()
 
 public:
 	/** Where the numbers come from. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Counter", meta = (ExposeOnSpawn = true))
-	EFrameCounterSource Source = EFrameCounterSource::Clock;
+	ETimePieceSource Source = ETimePieceSource::Clock;
 
 	/** Show only the frame number (FF) instead of HH:MM:SS:FF. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Counter", meta = (ExposeOnSpawn = true))
@@ -48,7 +48,7 @@ public:
 
 	// Use these at runtime so the change applies straight away.
 	UFUNCTION(BlueprintCallable, Category = "Counter")
-	void SetSource(EFrameCounterSource NewSource);
+	void SetSource(ETimePieceSource NewSource);
 
 	UFUNCTION(BlueprintCallable, Category = "Counter")
 	void SetFramesOnly(bool bNewFramesOnly);
@@ -109,5 +109,5 @@ private:
 	void RefreshText(bool bForce = false);
 
 	FString LastShown;
-	FFrameCounterRun CustomRun;
+	FTimePieceRun CustomRun;
 };

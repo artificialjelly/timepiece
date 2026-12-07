@@ -1,15 +1,15 @@
-#include "FrameCounterTypes.h"
+#include "TimePieceTypes.h"
 
 #include "Misc/App.h"
 #include "Misc/DateTime.h"
 
-float FrameCounter::GetTimecodeRate()
+float TimePiece::GetTimecodeRate()
 {
 	const FFrameRate FrameRate = FApp::GetTimecodeFrameRate();
 	return FrameRate.IsValid() ? static_cast<float>(FrameRate.AsDecimal()) : 0.0f;
 }
 
-float FrameCounter::ResolveRate(bool bSyncToTimecodeRate, float ManualRate)
+float TimePiece::ResolveRate(bool bSyncToTimecodeRate, float ManualRate)
 {
 	float Rate = ManualRate;
 	if (bSyncToTimecodeRate)
@@ -23,7 +23,7 @@ float FrameCounter::ResolveRate(bool bSyncToTimecodeRate, float ManualRate)
 	return FMath::Clamp(Rate, 1.0f, 240.0f);
 }
 
-FText FrameCounter::BuildText(EFrameCounterSource Source, bool bFramesOnly, float Rate,
+FText TimePiece::BuildText(ETimePieceSource Source, bool bFramesOnly, float Rate,
 	const FTimecode& CustomStart, double CustomElapsedSeconds)
 {
 	const float SafeRate = FMath::Max(Rate, 1.0f);
@@ -33,7 +33,7 @@ FText FrameCounter::BuildText(EFrameCounterSource Source, bool bFramesOnly, floa
 	int32 Seconds = 0;
 	int32 Frames = 0;
 
-	if (Source == EFrameCounterSource::Timecode)
+	if (Source == ETimePieceSource::Timecode)
 	{
 		const FTimecode Timecode = FApp::GetTimecode();
 		Hours = Timecode.Hours;
@@ -41,7 +41,7 @@ FText FrameCounter::BuildText(EFrameCounterSource Source, bool bFramesOnly, floa
 		Seconds = Timecode.Seconds;
 		Frames = Timecode.Frames;
 	}
-	else if (Source == EFrameCounterSource::Custom)
+	else if (Source == ETimePieceSource::Custom)
 	{
 		// Frames per labelled second (e.g. 23.976 counts as 24-frame non-drop timecode).
 		const int64 FrameBase = FMath::Max(FMath::RoundToInt(SafeRate), 1);

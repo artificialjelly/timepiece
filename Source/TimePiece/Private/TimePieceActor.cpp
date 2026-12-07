@@ -1,9 +1,9 @@
-#include "FrameCounterActor.h"
+#include "TimePieceActor.h"
 
 #include "Components/SceneComponent.h"
 #include "Components/TextRenderComponent.h"
 
-AFrameCounterActor::AFrameCounterActor()
+ATimePieceActor::ATimePieceActor()
 {
 	// Tick every engine frame (no tick interval). An interval drifts against the timecode
 	// and drops frames; checking every frame and redrawing on change never misses one
@@ -24,7 +24,7 @@ AFrameCounterActor::AFrameCounterActor()
 	TextRender->SetCastShadow(false);
 }
 
-void AFrameCounterActor::OnConstruction(const FTransform& Transform)
+void ATimePieceActor::OnConstruction(const FTransform& Transform)
 {
 	Super::OnConstruction(Transform);
 
@@ -34,7 +34,7 @@ void AFrameCounterActor::OnConstruction(const FTransform& Transform)
 	RefreshText(true);
 }
 
-void AFrameCounterActor::BeginPlay()
+void ATimePieceActor::BeginPlay()
 {
 	Super::BeginPlay();
 
@@ -45,7 +45,7 @@ void AFrameCounterActor::BeginPlay()
 	RefreshText(true);
 }
 
-void AFrameCounterActor::Tick(float DeltaSeconds)
+void ATimePieceActor::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
@@ -58,20 +58,52 @@ void AFrameCounterActor::Tick(float DeltaSeconds)
 	RefreshText();
 }
 
-bool AFrameCounterActor::ShouldTickIfViewportsOnly() const
+bool ATimePieceActor::ShouldTickIfViewportsOnly() const
 {
 	return bRunInEditor;
 }
 
-FText AFrameCounterActor::BuildDisplayText() const
+FText ATimePieceActor::BuildLiveText() const
 {
-	return FrameCounter::BuildText(Source, bFramesOnly, GetEffectiveRate(), StartTimecode, CustomRun.GetElapsed());
+	return TimePiece::BuildText(Source, bFramesOnly, GetEffectiveRate(), StartTimecode, CustomRun.GetElapsed());
 }
 
-void AFrameCounterActor::ResetCounter()
+FText ATimePieceActor::BuildDisplayText() const
+{
+	if (TakeTimecode.IsSet())
+	{
+		const FTimecode& Timecode = TakeTimecode.GetValue();
+		return FText::FromString(bFramesOnly
+			? FString::Printf(TEXT("%02d"), Timecode.Frames)
+			: FString::Printf(TEXT("%02d:%02d:%02d:%02d"), Timecode.Hours, Timecode.Minutes, Timecode.Seconds, Timecode.Frames));
+	}
+	return BuildLiveText();
+}
+
+bool ATimePieceActor::IsShowingTakeTimecode() const
+{
+	return TakeTimecode.IsSet();
+}
+
+void ATimePieceActor::SetTakeTimecode(const FTimecode& Timecode)
+{
+	TakeTimecode = Timecode;
+	RefreshText();
+}
+
+void ATimePieceActor::ClearTakeTimecode()
+{
+	if (TakeTimecode.IsSet())
+	{
+		TakeTimecode.Reset();
+		RefreshText(true);
+	}
+}
+
+void ATimePieceActor::ResetCounter()
 {
 	const bool bWasPaused = CustomRun.IsPaused();
-	CustomRun = FFrameCounterRun();
+	CustomRun = FTimePieceRun();
 	CustomRun.Reset();
 	if (bWasPaused)
 	{
@@ -80,75 +112,75 @@ void AFrameCounterActor::ResetCounter()
 	RefreshText(true);
 }
 
-void AFrameCounterActor::TogglePause()
+void ATimePieceActor::TogglePause()
 {
 	SetCounterPaused(!CustomRun.IsPaused());
 }
 
-void AFrameCounterActor::SetCounterPaused(bool bPaused)
+void ATimePieceActor::SetCounterPaused(bool bPaused)
 {
 	CustomRun.SetPaused(bPaused);
 	RefreshText(true);
 }
 
-bool AFrameCounterActor::IsCounterPaused() const
+bool ATimePieceActor::IsCounterPaused() const
 {
 	return CustomRun.IsPaused();
 }
 
-void AFrameCounterActor::SetStartTimecode(FTimecode NewStart)
+void ATimePieceActor::SetStartTimecode(FTimecode NewStart)
 {
 	StartTimecode = NewStart;
 	RefreshText(true);
 }
 
-int64 AFrameCounterActor::GetCustomFramesElapsed() const
+int64 ATimePieceActor::GetCustomFramesElapsed() const
 {
 	return static_cast<int64>(FMath::FloorToDouble(CustomRun.GetElapsed() * GetEffectiveRate()));
 }
 
-float AFrameCounterActor::GetEffectiveRate() const
+float ATimePieceActor::GetEffectiveRate() const
 {
-	return FrameCounter::ResolveRate(bSyncToTimecodeRate, UpdateRate);
+	return TimePiece::ResolveRate(bSyncToTimecodeRate, UpdateRate);
 }
 
-void AFrameCounterActor::SetSource(EFrameCounterSource NewSource)
+void ATimePieceActor::SetSource(ETimePieceSource NewSource)
 {
 	Source = NewSource;
 	RefreshText(true);
 }
 
-void AFrameCounterActor::SetFramesOnly(bool bNewFramesOnly)
+void ATimePieceActor::SetFramesOnly(bool bNewFramesOnly)
 {
 	bFramesOnly = bNewFramesOnly;
 	RefreshText(true);
 }
 
-void AFrameCounterActor::SetTextColor(FLinearColor NewColor)
+void ATimePieceActor::SetTextColor(FLinearColor NewColor)
 {
 	TextColor = NewColor;
 	ApplySettings();
 }
 
-void AFrameCounterActor::SetUpdateRate(float NewRate)
+void ATimePieceActor::SetUpdateRate(float NewRate)
 {
 	UpdateRate = FMath::Clamp(NewRate, 1.0f, 240.0f);
 	RefreshText(true);
 }
 
-void AFrameCounterActor::SetTextSize(float NewSize)
+void ATimePieceActor::SetTextSize(float NewSize)
 {
 	TextSize = FMath::Max(NewSize, 1.0f);
 	ApplySettings();
 }
 
-void AFrameCounterActor::SetSyncToTimecodeRate(bool bNewSync)
+void ATimePieceActor::SetSyncToTimecodeRate(bool bNewSync)
 {
 	bSyncToTimecodeRate = bNewSync;
 	RefreshText(true);
 }
 
-void AFrameCounterActor::ApplySettings()
+void ATimePieceActor::ApplySettings()
 {
 	if (TextRender)
 	{
@@ -157,7 +189,7 @@ void AFrameCounterActor::ApplySettings()
 	}
 }
 
-void AFrameCounterActor::RefreshText(bool bForce)
+void ATimePieceActor::RefreshText(bool bForce)
 {
 	if (!TextRender)
 	{

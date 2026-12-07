@@ -1,10 +1,10 @@
-# Frame Counter (UE 5.8) — v1.0.0
+# timePiece (UE 5.8) — v2.0.0
 
 Shows a running **HH:MM:SS:FF** counter, or just the frame number (**FF**), on screen or in the level. It's handy for checking sync, latency and dropped frames: point a camera at the counter, or put it in front of a recording.
 
 It comes in two forms:
-- **Frame Counter Widget**: a UMG widget for the screen or HUD.
-- **Frame Counter Actor**: a placeable 3D text actor for the level. It also counts in the editor viewport.
+- **timePiece Widget**: a UMG widget for the screen or HUD.
+- **timePiece Actor**: a placeable 3D text actor for the level. It also counts in the editor viewport.
 
 ## What it counts
 
@@ -28,13 +28,21 @@ Both the widget and the actor have these settings, in the **Counter** category:
 
 Widget only:
 - **Font Size** (48). Set it to 0 to keep the font size of your own Text widget.
-- To style the text yourself, make a Widget Blueprint with **Frame Counter Widget** as its parent and add a Text widget named **`CounterText`**. It's picked up automatically. Without one, the widget builds its own text.
+- To style the text yourself, make a Widget Blueprint with **timePiece Widget** as its parent and add a Text widget named **`CounterText`**. It's picked up automatically. Without one, the widget builds its own text.
 
 Actor only:
 - **Text Size**: character height in cm (default 50).
 - **Run In Editor** (on): keep counting in the editor viewport when not playing. The viewport must be set to **Realtime**.
 
 The display redraws every engine frame, but only changes when the number changes.
+
+## Takes play back the recorded timecode (actor)
+When a take that recorded a **timePiece Actor** plays back, the counter shows the timecode the take recorded with it, not the live time.
+- Take Recorder gives every recorded actor a **Take** track (hours, minutes, seconds, frames). Sequencer doesn't pass it to the actor, so the plugin's editor module does: every frame it reads the Take track at the playhead and shows it on the counter the take plays.
+- Works in Sequencer, and with Level Sequence Actors playing or paused in the editor and PIE (takeFuse playback included). Nothing extra is recorded, so takes recorded before v1.1.0 work too.
+- When playback stops (or the take is closed), the counter counts live again. While a take is recording, counters count live.
+- It's the take's timecode, so it matches counters on **Engine Timecode**. A counter on System Clock or Custom Counter shows the take's timecode on playback, not what it counted.
+- Not in packaged builds (it runs in the editor module); Movie Render Queue is untested. Not for the widget, which Take Recorder can't record.
 
 ## Blueprint functions
 Use these at runtime so a change applies straight away:
@@ -47,17 +55,17 @@ Custom Counter only:
 - `SetStartTimecode`.
 - `GetCustomFramesElapsed`: frames counted since Start Timecode.
 
-C++ helpers are in the `FrameCounter` namespace (`FrameCounterTypes.h`): `BuildText`, `GetTimecodeRate`, `ResolveRate`.
+C++ helpers are in the `TimePiece` namespace (`TimePieceTypes.h`): `BuildText`, `GetTimecodeRate`, `ResolveRate`.
 
 ## Install
 1. Close the Unreal Editor.
-2. Unzip the release into your project's `Plugins` folder, so you get `Plugins/FrameCounter/FrameCounter.uplugin`. Or clone this repo there.
-3. Open the project. The plugin is enabled from **Edit > Plugins > UI > Frame Counter**.
+2. Unzip the release into your project's `Plugins` folder, so you get `Plugins/TimePiece/TimePiece.uplugin`. Or clone this repo there.
+3. Open the project. The plugin is enabled from **Edit > Plugins > UI > timePiece**.
 
 It's a runtime module, so it works in the editor, in PIE and in packaged builds.
 
 ## Versioning
-- The version lives in `FrameCounter.uplugin`:
+- The version lives in `TimePiece.uplugin`:
   - **`VersionName`** is `MAJOR.MINOR.PATCH`;
   - **`Version`** is a whole number that goes up by one with every release, which is how Unreal compares versions.
 - **MAJOR**: changes that break existing Blueprints or saved settings (renamed or removed properties or functions).
@@ -66,6 +74,13 @@ It's a runtime module, so it works in the editor, in PIE and in packaged builds.
 - Each release gets a git tag `vMAJOR.MINOR.PATCH` and a line in the changelog below. The version in this README's title must match the `.uplugin`.
 
 ## Changelog
+### 2.0.0
+- **Renamed from Frame Counter to timePiece.** Plugin `TimePiece`, modules `TimePiece` / `TimePieceEditor`, classes `ATimePieceActor`, `UTimePieceWidget`, `ETimePieceSource`, C++ namespace `TimePiece`. Redirects in `Config/DefaultTimePiece.ini` keep levels, takes and Blueprints made with Frame Counter working. Delete the old `Plugins/FrameCounter` folder when you install this.
+- **Takes play the timePiece Actor back with their recorded timecode** (the Take track Take Recorder already records), instead of the live time, in Sequencer and with Level Sequence Actors in the editor and PIE.
+- New editor module (**TimePieceEditor**). The plugin now needs the **Takes** plugin.
+- Blueprint: `IsShowingTakeTimecode`.
+- Tests: `TimePiece.Playback`.
+
 ### 1.0.0
 - First release.
   - **Frame Counter Widget** (UMG) and **Frame Counter Actor** (3D text that also counts in the editor viewport).
