@@ -116,6 +116,15 @@ bool FTimePieceTakePlaybackTest::RunTest(const FString& Parameters)
 	TimePieceTakePlayback::Update();
 	TestEqual(TEXT("Update: driven by the paused player"), Counter->BuildDisplayText().ToString(), FString(TEXT("14:22:05:11")));
 
+	// While a take records: a performance playing alongside it (takeFuse) is still driven; the take being recorded isn't.
+	Counter->ClearTakeTimecode();
+	ULevelSequence* OtherTake = NewObject<ULevelSequence>(GetTransientPackage(), NAME_None, RF_Transient);
+	OtherTake->Initialize();
+	TimePieceTakePlayback::Update(OtherTake);
+	TestEqual(TEXT("Recording another take: the playing performance still shows its timecode"), Counter->BuildDisplayText().ToString(), FString(TEXT("14:22:05:11")));
+	TimePieceTakePlayback::Update(Scope.Sequence);
+	TestFalse(TEXT("Recording this sequence: its counter counts live"), Counter->IsShowingTakeTimecode());
+
 	// The player stops: the next update lets the counter count live again.
 	Scope.Player->Stop();
 	TimePieceTakePlayback::Update();

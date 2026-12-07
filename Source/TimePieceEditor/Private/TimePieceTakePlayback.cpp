@@ -111,10 +111,19 @@ namespace TimePieceTakePlayback
 
 	void Update()
 	{
-		TSet<TWeakObjectPtr<ATimePieceActor>> Driven;
+		const UTakeRecorder* Recorder = UTakeRecorder::GetActiveRecorder();
+		Update(Recorder ? Recorder->GetSequence() : nullptr);
+	}
 
-		// While a take records, counters count live (the take being recorded is open in Sequencer too).
-		if (!UTakeRecorder::GetActiveRecorder())
+	void Update(const UMovieSceneSequence* RecordingTake)
+	{
+		TSet<TWeakObjectPtr<ATimePieceActor>> Driven;
+		auto IsRecording = [RecordingTake](IMovieScenePlayer& Player)
+		{
+			return RecordingTake && Player.GetEvaluationTemplate().GetRootSequence() == RecordingTake;
+		};
+
+		// The take being recorded (open in Sequencer while it records) is skipped: its counters count live.
 		{
 			TArray<TWeakPtr<ISequencer>>& Sequencers = OpenSequencers();
 			for (int32 Index = Sequencers.Num() - 1; Index >= 0; --Index)
@@ -125,7 +134,10 @@ namespace TimePieceTakePlayback
 					Sequencers.RemoveAt(Index);
 					continue;
 				}
-				DriveFromPlayer(*Sequencer, ToRootTicks(*Sequencer, Sequencer->GetGlobalTime()), Driven);
+				if (!IsRecording(*Sequencer))
+				{
+					DriveFromPlayer(*Sequencer, ToRootTicks(*Sequencer, Sequencer->GetGlobalTime()), Driven);
+				}
 			}
 
 			if (GEngine)
@@ -140,7 +152,7 @@ namespace TimePieceTakePlayback
 					for (TActorIterator<ALevelSequenceActor> It(World); It; ++It)
 					{
 						ULevelSequencePlayer* Player = It->GetSequencePlayer();
-						if (Player && (Player->IsPlaying() || Player->IsPaused()))
+						if (Player && (Player->IsPlaying() || Player->IsPaused()) && !IsRecording(*Player))
 						{
 							DriveFromPlayer(*Player, ToRootTicks(*Player, Player->GetCurrentTime()), Driven);
 						}
