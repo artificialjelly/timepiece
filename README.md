@@ -1,4 +1,4 @@
-# timePiece (UE 5.8) — v2.0.0
+# timePiece (UE 5.8) — v2.0.1
 
 Shows a running **HH:MM:SS:FF** counter, or just the frame number (**FF**), on screen or in the level. It's handy for checking sync, latency and dropped frames: point a camera at the counter, or put it in front of a recording.
 
@@ -40,7 +40,8 @@ The display redraws every engine frame, but only changes when the number changes
 When a take that recorded a **timePiece Actor** plays back, the counter shows the timecode the take recorded with it, not the live time.
 - Take Recorder gives every recorded actor a **Take** track (hours, minutes, seconds, frames). Sequencer doesn't pass it to the actor, so the plugin's editor module does: every frame it reads the Take track at the playhead and shows it on the counter the take plays.
 - Works in Sequencer, and with Level Sequence Actors playing or paused in the editor and PIE (takeFuse playback included). Nothing extra is recorded, so takes recorded before v1.1.0 work too.
-- When playback stops (or the take is closed), the counter counts live again. While a take is recording, counters count live.
+- When playback stops (or the take is closed), the counter counts live again.
+- While a take is recording, the counters in the take being recorded count live. Takes playing alongside the recording (for example a performance takeFuse plays into it) still show their recorded timecode.
 - It's the take's timecode, so it matches counters on **Engine Timecode**. A counter on System Clock or Custom Counter shows the take's timecode on playback, not what it counted.
 - Not in packaged builds (it runs in the editor module); Movie Render Queue is untested. Not for the widget, which Take Recorder can't record.
 
@@ -74,6 +75,9 @@ It's a runtime module, so it works in the editor, in PIE and in packaged builds.
 - Each release gets a git tag `vMAJOR.MINOR.PATCH` and a line in the changelog below. The version in this README's title must match the `.uplugin`.
 
 ## Changelog
+### 2.0.1
+- **Takes played during a recording show their recorded timecode.** While Take Recorder was recording, every counter counted live, including the one in a performance takeFuse plays back into the take. Now only the take being recorded is left counting live.
+
 ### 2.0.0
 - **Renamed from Frame Counter to timePiece.** Plugin `TimePiece`, modules `TimePiece` / `TimePieceEditor`, classes `ATimePieceActor`, `UTimePieceWidget`, `ETimePieceSource`, C++ namespace `TimePiece`. Redirects in `Config/DefaultTimePiece.ini` keep levels, takes and Blueprints made with Frame Counter working. Delete the old `Plugins/FrameCounter` folder when you install this.
 - **Takes play the timePiece Actor back with their recorded timecode** (the Take track Take Recorder already records), instead of the live time, in Sequencer and with Level Sequence Actors in the editor and PIE.

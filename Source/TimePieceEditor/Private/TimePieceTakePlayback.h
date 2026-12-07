@@ -7,6 +7,7 @@
 class ATimePieceActor;
 class IMovieScenePlayer;
 class ISequencer;
+class UMovieSceneSequence;
 
 /**
  * Takes play timePiece Actors back with the timecode recorded with them.
@@ -29,6 +30,13 @@ namespace TimePieceTakePlayback
 
 	/** One frame: drive the counters of everything that's playing and release the ones no longer driven. */
 	void Update();
+
+	/**
+	 * Update, given the take Take Recorder is recording (null when none). Everything playing that isn't that take is
+	 * driven, so a performance played during the recording (takeFuse) shows its recorded timecode; the take being
+	 * recorded is left alone, so the counters it records count live.
+	 */
+	void Update(const UMovieSceneSequence* RecordingTake);
 
 	/** Release every counter (they count live again). */
 	void ReleaseAll();

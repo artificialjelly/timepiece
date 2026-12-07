@@ -1,7 +1,7 @@
 {
 	"FileVersion": 3,
-	"Version": 3,
-	"VersionName": "2.0.0",
+	"Version": 4,
+	"VersionName": "2.0.1",
 	"EngineVersion": "5.8.0",
 	"FriendlyName": "timePiece",
 	"Description": "A UMG widget and a placeable 3D actor that show the system clock, the engine timecode or a custom counter as HH:MM:SS:FF (or frames only), at the timecode rate or a chosen frame rate, in a chosen colour. Recorded takes play the actor back with the timecode they recorded, not the live time.",
