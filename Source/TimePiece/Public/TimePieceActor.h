@@ -2,26 +2,28 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "FrameCounterTypes.h"
-#include "FrameCounterActor.generated.h"
+#include "TimePieceTypes.h"
+#include "TimePieceActor.generated.h"
 
 class UTextRenderComponent;
 
 /**
  * Placeable 3D counter. Shows the system clock or engine timecode as HH:MM:SS:FF (or FF),
  * and keeps updating in the editor viewport as well as in PIE and packaged builds.
+ *
+ * When a recorded take plays it back, it shows the timecode the take recorded with it (its Take track), not the live time.
  */
-UCLASS(Blueprintable, meta = (DisplayName = "Frame Counter Actor"))
-class FRAMECOUNTER_API AFrameCounterActor : public AActor
+UCLASS(Blueprintable, meta = (DisplayName = "timePiece Actor"))
+class TIMEPIECE_API ATimePieceActor : public AActor
 {
 	GENERATED_BODY()
 
 public:
-	AFrameCounterActor();
+	ATimePieceActor();
 
 	/** Where the numbers come from. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Counter")
-	EFrameCounterSource Source = EFrameCounterSource::Clock;
+	ETimePieceSource Source = ETimePieceSource::Clock;
 
 	/** Show only the frame number (FF) instead of HH:MM:SS:FF. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Counter")
@@ -53,7 +55,7 @@ public:
 
 	// Use these at runtime so the change applies straight away.
 	UFUNCTION(BlueprintCallable, Category = "Counter")
-	void SetSource(EFrameCounterSource NewSource);
+	void SetSource(ETimePieceSource NewSource);
 
 	UFUNCTION(BlueprintCallable, Category = "Counter")
 	void SetFramesOnly(bool bNewFramesOnly);
@@ -99,6 +101,16 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Counter")
 	FText BuildDisplayText() const;
 
+	/** True while a take playing back drives this counter: it shows the take's recorded timecode instead of counting. */
+	UFUNCTION(BlueprintPure, Category = "Counter|Playback")
+	bool IsShowingTakeTimecode() const;
+
+	/** Show Timecode instead of counting, until ClearTakeTimecode. The editor calls this while a take plays this counter back. */
+	void SetTakeTimecode(const FTimecode& Timecode);
+
+	/** Count live again. */
+	void ClearTakeTimecode();
+
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
@@ -114,7 +126,11 @@ protected:
 private:
 	void ApplySettings();
 	void RefreshText(bool bForce = false);
+	FText BuildLiveText() const;
+
+	/** Set while a take playing back drives the counter. */
+	TOptional<FTimecode> TakeTimecode;
 
 	FString LastShown;
-	FFrameCounterRun CustomRun;
+	FTimePieceRun CustomRun;
 };

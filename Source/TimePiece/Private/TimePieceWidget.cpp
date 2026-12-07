@@ -1,9 +1,9 @@
-#include "FrameCounterWidget.h"
+#include "TimePieceWidget.h"
 
 #include "Blueprint/WidgetTree.h"
 #include "Components/TextBlock.h"
 
-TSharedRef<SWidget> UFrameCounterWidget::RebuildWidget()
+TSharedRef<SWidget> UTimePieceWidget::RebuildWidget()
 {
 	// Used directly from C++ (or a Widget Blueprint with an empty hierarchy): make our own Text widget.
 	if (WidgetTree && !WidgetTree->RootWidget && !CounterText)
@@ -16,7 +16,7 @@ TSharedRef<SWidget> UFrameCounterWidget::RebuildWidget()
 	return Super::RebuildWidget();
 }
 
-void UFrameCounterWidget::NativePreConstruct()
+void UTimePieceWidget::NativePreConstruct()
 {
 	Super::NativePreConstruct();
 
@@ -25,7 +25,7 @@ void UFrameCounterWidget::NativePreConstruct()
 	RefreshText(true);
 }
 
-void UFrameCounterWidget::NativeConstruct()
+void UTimePieceWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
 
@@ -34,7 +34,7 @@ void UFrameCounterWidget::NativeConstruct()
 	RefreshText(true);
 }
 
-void UFrameCounterWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
+void UTimePieceWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
 
@@ -42,15 +42,15 @@ void UFrameCounterWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaT
 	RefreshText();
 }
 
-FText UFrameCounterWidget::BuildDisplayText() const
+FText UTimePieceWidget::BuildDisplayText() const
 {
-	return FrameCounter::BuildText(Source, bFramesOnly, GetEffectiveRate(), StartTimecode, CustomRun.GetElapsed());
+	return TimePiece::BuildText(Source, bFramesOnly, GetEffectiveRate(), StartTimecode, CustomRun.GetElapsed());
 }
 
-void UFrameCounterWidget::ResetCounter()
+void UTimePieceWidget::ResetCounter()
 {
 	const bool bWasPaused = CustomRun.IsPaused();
-	CustomRun = FFrameCounterRun();
+	CustomRun = FTimePieceRun();
 	CustomRun.Reset();
 	if (bWasPaused)
 	{
@@ -59,75 +59,75 @@ void UFrameCounterWidget::ResetCounter()
 	RefreshText(true);
 }
 
-void UFrameCounterWidget::TogglePause()
+void UTimePieceWidget::TogglePause()
 {
 	SetCounterPaused(!CustomRun.IsPaused());
 }
 
-void UFrameCounterWidget::SetCounterPaused(bool bPaused)
+void UTimePieceWidget::SetCounterPaused(bool bPaused)
 {
 	CustomRun.SetPaused(bPaused);
 	RefreshText(true);
 }
 
-bool UFrameCounterWidget::IsCounterPaused() const
+bool UTimePieceWidget::IsCounterPaused() const
 {
 	return CustomRun.IsPaused();
 }
 
-void UFrameCounterWidget::SetStartTimecode(FTimecode NewStart)
+void UTimePieceWidget::SetStartTimecode(FTimecode NewStart)
 {
 	StartTimecode = NewStart;
 	RefreshText(true);
 }
 
-int64 UFrameCounterWidget::GetCustomFramesElapsed() const
+int64 UTimePieceWidget::GetCustomFramesElapsed() const
 {
 	return static_cast<int64>(FMath::FloorToDouble(CustomRun.GetElapsed() * GetEffectiveRate()));
 }
 
-float UFrameCounterWidget::GetEffectiveRate() const
+float UTimePieceWidget::GetEffectiveRate() const
 {
-	return FrameCounter::ResolveRate(bSyncToTimecodeRate, UpdateRate);
+	return TimePiece::ResolveRate(bSyncToTimecodeRate, UpdateRate);
 }
 
-void UFrameCounterWidget::SetSource(EFrameCounterSource NewSource)
+void UTimePieceWidget::SetSource(ETimePieceSource NewSource)
 {
 	Source = NewSource;
 	RefreshText(true);
 }
 
-void UFrameCounterWidget::SetFramesOnly(bool bNewFramesOnly)
+void UTimePieceWidget::SetFramesOnly(bool bNewFramesOnly)
 {
 	bFramesOnly = bNewFramesOnly;
 	RefreshText(true);
 }
 
-void UFrameCounterWidget::SetTextColor(FLinearColor NewColor)
+void UTimePieceWidget::SetTextColor(FLinearColor NewColor)
 {
 	TextColor = NewColor;
 	ApplyStyle();
 }
 
-void UFrameCounterWidget::SetUpdateRate(float NewRate)
+void UTimePieceWidget::SetUpdateRate(float NewRate)
 {
 	UpdateRate = FMath::Clamp(NewRate, 1.0f, 240.0f);
 	RefreshText(true);
 }
 
-void UFrameCounterWidget::SetFontSize(int32 NewSize)
+void UTimePieceWidget::SetFontSize(int32 NewSize)
 {
 	FontSize = FMath::Max(NewSize, 0);
 	ApplyStyle();
 }
 
-void UFrameCounterWidget::SetSyncToTimecodeRate(bool bNewSync)
+void UTimePieceWidget::SetSyncToTimecodeRate(bool bNewSync)
 {
 	bSyncToTimecodeRate = bNewSync;
 	RefreshText(true);
 }
 
-void UFrameCounterWidget::ApplyStyle()
+void UTimePieceWidget::ApplyStyle()
 {
 	if (!CounterText)
 	{
@@ -144,7 +144,7 @@ void UFrameCounterWidget::ApplyStyle()
 	}
 }
 
-void UFrameCounterWidget::RefreshText(bool bForce)
+void UTimePieceWidget::RefreshText(bool bForce)
 {
 	if (!CounterText)
 	{

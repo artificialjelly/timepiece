@@ -1,8 +1,8 @@
 using UnrealBuildTool;
 
-public class FrameCounter : ModuleRules
+public class TimePiece : ModuleRules
 {
-	public FrameCounter(ReadOnlyTargetRules Target) : base(Target)
+	public TimePiece(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
