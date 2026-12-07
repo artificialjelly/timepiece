@@ -1,11 +1,12 @@
 {
 	"FileVersion": 3,
 	"Version": 1,
-	"VersionName": "1.0",
+	"VersionName": "1.0.0",
+	"EngineVersion": "5.8.0",
 	"FriendlyName": "Frame Counter",
-	"Description": "UMG widget that shows the system clock or engine timecode as HH:MM:SS:FF, or frames only, at a chosen update rate and colour.",
+	"Description": "A UMG widget and a placeable 3D actor that show the system clock, the engine timecode or a custom counter as HH:MM:SS:FF (or frames only), at the timecode rate or a chosen frame rate, in a chosen colour.",
 	"Category": "UI",
-	"CreatedBy": "",
+	"CreatedBy": "artificialjelly",
 	"CanContainContent": false,
 	"Modules": [
 		{
