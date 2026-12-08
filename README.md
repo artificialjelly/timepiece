@@ -1,4 +1,4 @@
-# timePiece (UE 5.8) — v2.0.1
+# timePiece (UE 5.8) — v2.1.0
 
 Shows a running **HH:MM:SS:FF** counter, or just the frame number (**FF**), on screen or in the level. It's handy for checking sync, latency and dropped frames: point a camera at the counter, or put it in front of a recording.
 
@@ -10,8 +10,8 @@ It comes in two forms:
 
 | Source | Shows |
 |---|---|
-| **System Clock** (default) | The computer's local time. Frames come from the milliseconds at the frame rate. The time is read at the moment of drawing, so a late update never shows a stale value. |
-| **Engine Timecode** | The engine's current timecode (`FApp::GetTimecode()`): your timecode provider, such as genlock or LTC, or the engine's default. |
+| **System Clock** | The computer's local time. Frames come from the milliseconds at the frame rate. The time is read at the moment of drawing, so a late update never shows a stale value. |
+| **Engine Timecode** (default) | The engine's current timecode (`FApp::GetTimecode()`): your timecode provider, such as genlock or LTC, or the engine's default. |
 | **Custom Counter** | A stopwatch-style counter that starts at **Start Timecode** (default `01:00:00:00`) and counts up at the frame rate. It can be reset and paused. It uses the high-resolution system clock, so it never skips or loses frames, and it wraps at 24 hours like timecode. |
 
 ## Settings
@@ -75,6 +75,9 @@ It's a runtime module, so it works in the editor, in PIE and in packaged builds.
 - Each release gets a git tag `vMAJOR.MINOR.PATCH` and a line in the changelog below. The version in this README's title must match the `.uplugin`.
 
 ## Changelog
+### 2.1.0
+- **New counters default to Engine Timecode** (was System Clock), for both the actor and the widget, so they match the timecode takes record. Counters already placed that were left on the old default (System Clock) also switch to Engine Timecode, because Unreal doesn't save values that match the default. Set Source back to System Clock on any you want to keep on the computer's clock.
+
 ### 2.0.1
 - **Takes played during a recording show their recorded timecode.** While Take Recorder was recording, every counter counted live, including the one in a performance takeFuse plays back into the take. Now only the take being recorded is left counting live.
 
