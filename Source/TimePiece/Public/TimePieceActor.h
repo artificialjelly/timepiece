@@ -23,7 +23,7 @@ public:
 
 	/** Where the numbers come from. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Counter")
-	ETimePieceSource Source = ETimePieceSource::Clock;
+	ETimePieceSource Source = ETimePieceSource::Timecode;
 
 	/** Show only the frame number (FF) instead of HH:MM:SS:FF. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Counter")
